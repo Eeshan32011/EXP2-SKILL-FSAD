@@ -1,43 +1,30 @@
 package com.klu.main;
 
-import org.hibernate.Session;
+import java.util.List;
 
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 import org.hibernate.cfg.Configuration;
 
 import com.klu.entity.Product;
 
 public class ProductApp {
-	public static void main(String[] args) {
-		//retreving configuation object
-		Configuration conf = new Configuration().configure("hibernate.cfg.xml");
-		//reteving sessionfactory object
-		SessionFactory sf = conf.buildSessionFactory();
-		
-		Product pr1 = new Product();
-		Product pr2 = new Product();
-		Product pr3 = new Product();
-		Session s = sf.openSession();
-		pr2.setName("Table");
-		pr2.setDescription("From comapany ABC");
-		pr2.setPrice(1500);
 
-		pr1.setName("Chair");
-		pr1.setDescription("From comapany XYZ");
-		pr1.setPrice(1000);
-		
-		
-		pr3.setName("Bench");
-		pr3.setDescription("From comapany PQR");
-		pr3.setPrice(2500);
-		
-		s.persist(pr1);
-		s.persist(pr2);
-		s.persist(pr3);
-		Transaction tx = s.beginTransaction();
-		tx.commit();
-		s.close();
-		
-	}
+    public static void main(String[] args) {
+
+        Configuration conf = new Configuration().configure("hibernate.cfg.xml");
+        SessionFactory sf = conf.buildSessionFactory();
+        Session session = sf.openSession();
+        List<Product> products = session.createQuery(
+                "from Product where price between :minPrice and :maxPrice", Product.class)
+                .setParameter("minPrice", 100)
+                .setParameter("maxPrice", 2000)
+                .list();
+
+        for(Product p : products){
+            System.out.println(p.getName() + " " + p.getPrice());
+        }
+        session.close();
+        sf.close();
+    }
 }
